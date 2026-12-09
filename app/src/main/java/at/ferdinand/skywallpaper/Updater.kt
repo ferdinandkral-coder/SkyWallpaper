@@ -69,10 +69,9 @@ object Updater {
 
     fun runUpdate(ctx: Context, force: Boolean): String {
         val store = Store(ctx)
-        // Live-Hintergrund zeichnet den Startbildschirm selbst. Den Sperrbildschirm (auf dem Samsung
-        // keine fremden Live-Hintergründe erlaubt) halten wir mit einem Standbild aktuell.
-        val live = isLiveActive(ctx)
-        if (live && !store.alsoLock) {
+        // Live-Hintergrund zeichnet selbst (Start- und ggf. Sperrbildschirm) – hier NIE ein Standbild
+        // setzen, sonst würde der animierte Sperrbildschirm überschrieben. Nur Standort & Wetter auffrischen.
+        if (isLiveActive(ctx)) {
             lastKnownLocation(ctx)?.let { store.saveLocation(it.first, it.second) }
             try { store.cachedWeather = Weather.fetch(store.lat, store.lon) } catch (e: Exception) { }
             return "Live-Hintergrund: Wetter aktualisiert"
@@ -112,7 +111,7 @@ object Updater {
 
         val result = SkyRenderer.render(original, store.polygon, scene, store.softness, store.structure, store.haze, store.keepColors, null, store.cloudOpacity, store.starsAlways)
         original.recycle()
-        if (live) applyLockOnly(ctx, result) else applyWallpaper(ctx, result, store.alsoLock)
+        applyWallpaper(ctx, result, store.alsoLock)
         result.recycle()
         store.lastKey = key
         // ISS fliegt gerade sichtbar vorbei -> in 1 Minute nochmal aktualisieren
@@ -120,9 +119,13 @@ object Updater {
         return "Hintergrund aktualisiert"
     }
 
-    /** Nur den Sperrbildschirm setzen (der Startbildschirm bleibt der Live-Hintergrund). */
-    fun applyLockOnly(ctx: Context, bmp: android.graphics.Bitmap) {
-        WallpaperManager.getInstance(ctx).setBitmap(bmp, null, true, WallpaperManager.FLAG_LOCK)
+    /** Läuft unser Live-Hintergrund auch am Sperrbildschirm? (erst ab Android 14 abfragbar, sonst null) */
+    fun isLockLive(ctx: Context): Boolean? {
+        if (android.os.Build.VERSION.SDK_INT < 34) return null
+        return try {
+            WallpaperManager.getInstance(ctx).getWallpaperInfo(WallpaperManager.FLAG_LOCK)
+                ?.packageName == ctx.packageName
+        } catch (e: Exception) { null }
     }
 
     fun applyWallpaper(ctx: Context, bmp: android.graphics.Bitmap, alsoLock: Boolean) {

@@ -579,11 +579,19 @@ class MainActivity : Activity() {
         if (original == null) { toast("Erst ein Bild laden"); return }
         if (editor.points.size < 3) { toast("Markiere den Himmel mit mindestens 3 Punkten"); return }
         store.polygon = editor.points.toList()
-        if (Updater.isLiveActive(this)) {
-            store.requestRefresh()
-            toast("Live-Hintergrund aktualisiert ✓")
-            return
-        }
+        // Auch wenn er schon läuft: Auswahl erneut öffnen, damit man den Sperrbildschirm dazunehmen kann
+        if (Updater.isLiveActive(this)) store.requestRefresh()
+        AlertDialog.Builder(this)
+            .setTitle("Auch am Sperrbildschirm?")
+            .setMessage("Im nächsten Fenster auf „Hintergrund festlegen“ tippen und dann " +
+                "„Start- und Sperrbildschirm“ wählen. Nur dann bewegen sich Wolken, Regen und " +
+                "Schnee auch am Sperrbildschirm.")
+            .setPositiveButton("Weiter") { _, _ -> openLivePicker() }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun openLivePicker() {
         try {
             startActivity(Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
                 WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
@@ -607,8 +615,11 @@ class MainActivity : Activity() {
             // Live-Hintergrund läuft: nicht durch ein Standbild ersetzen, nur neu berechnen lassen.
             // Sperrbildschirm (falls gewünscht) bekommt ein aktuelles Standbild.
             store.requestRefresh()
-            if (store.alsoLock) thread { try { Updater.runUpdate(this, true) } catch (e: Exception) { } }
-            toast("Live-Hintergrund aktualisiert ✓")
+            if (Updater.isLockLive(this) == false) {
+                toast("Live-Hintergrund aktualisiert ✓ – für den Sperrbildschirm „▶ Live“ tippen")
+            } else {
+                toast("Live-Hintergrund aktualisiert ✓")
+            }
             return
         }
         setStatus("Wird angewendet …")
