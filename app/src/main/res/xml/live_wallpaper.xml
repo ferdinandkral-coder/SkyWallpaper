@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/live_desc"
+    android:settingsActivity="at.ferdinand.skywallpaper.MainActivity"
+    android:thumbnail="@drawable/preset_wallpaper" />

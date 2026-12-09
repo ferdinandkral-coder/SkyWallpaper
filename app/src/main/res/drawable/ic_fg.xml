@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sonne -->
+    <path
+        android:fillColor="#FFE08A"
+        android:pathData="M62,42m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+    <!-- Wolke -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,66 a9,9 0 0,1 2,-17.8 a12,12 0 0,1 22.5,-2.2 a9,9 0 0,1 11.5,8.6 a6.7,6.7 0 0,1 -1,13.4 z" />
+    <!-- Polygon-Linie mit Punkten (Auswahl) -->
+    <path
+        android:strokeColor="#5AA9FF"
+        android:strokeWidth="2"
+        android:pathData="M30,76 L44,70 L58,74 L78,68" />
+    <path android:fillColor="#5AA9FF" android:pathData="M30,76m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <path android:fillColor="#5AA9FF" android:pathData="M44,70m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <path android:fillColor="#5AA9FF" android:pathData="M58,74m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <path android:fillColor="#5AA9FF" android:pathData="M78,68m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+</vector>

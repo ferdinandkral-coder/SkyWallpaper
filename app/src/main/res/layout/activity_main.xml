@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B1220"
+    android:orientation="vertical">
+
+    <!-- Kopfzeile -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnWallpaper"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hintergrund laden" />
+
+        <Button
+            android:id="@+id/btnPick"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Bild wählen" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="6dp"
+        android:text="Standort wird gesucht …"
+        android:textColor="#9FB3D1"
+        android:textSize="13sp" />
+
+    <at.ferdinand.skywallpaper.SkyEditorView
+        android:id="@+id/editor"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/txtHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="6dp"
+        android:text="Tippe Punkte um den Himmel. Punkte ziehen = verschieben, auf eine Linie tippen = Punkt einfügen."
+        android:textColor="#9FB3D1"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/btnSettings"
+        style="@style/Btn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="⚙ Einstellungen ▾" />
+
+    <!-- Einstellungen: eigener Scrollbereich, damit das Bild groß bleibt -->
+    <ScrollView
+        android:id="@+id/settingsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="190dp"
+        android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/btnDefaults"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text="↺ Empfohlene Werte" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/txtCloud"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Wolken"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekCloud"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/txtKeep"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Farben"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekKeep"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100" />
+        </LinearLayout>
+
+        <!-- Weicher Übergang -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/txtSoft"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Übergang"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekSoft"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/txtStruct"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Foto-Struktur"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekStruct"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100" />
+        </LinearLayout>
+
+        <!-- Blickrichtung des Bildes -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="4dp">
+
+            <TextView
+                android:id="@+id/txtDir"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Richtung"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekDir"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="359" />
+
+            <Button
+                android:id="@+id/btnCompass"
+                style="@style/Btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🧭 Kompass" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/txtFov"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Sichtfeld"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekFov"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="160" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/txtHaze"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:text="Dunst"
+                android:textColor="#FFFFFF" />
+
+            <SeekBar
+                android:id="@+id/seekHaze"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="40" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="8dp">
+
+            <CheckBox
+                android:id="@+id/cbStars"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Zeitraffer"
+                android:textColor="#FFFFFF" />
+
+            <CheckBox
+                android:id="@+id/cbStarsAlways"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Sterne immer"
+                android:textColor="#FFFFFF" />
+
+            <CheckBox
+                android:id="@+id/cbPlanes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="Flugzeuge"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+    </LinearLayout>
+    </ScrollView>
+
+    <!-- Bearbeiten -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnUndo"
+            android:singleLine="true"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="↶ Punkt" />
+
+        <Button
+            android:id="@+id/btnClear"
+            android:singleLine="true"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Alles löschen" />
+
+        <Button
+            android:id="@+id/btnTop"
+            android:singleLine="true"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Oberer Rand" />
+
+        <Button
+            android:id="@+id/btnPreview"
+            android:singleLine="true"
+            style="@style/Btn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Vorschau" />
+    </LinearLayout>
+
+    <!-- Zeit-Regler für die Vorschau -->
+    <LinearLayout
+        android:id="@+id/previewBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/txtTime"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:text="jetzt"
+            android:textColor="#FFFFFF" />
+
+        <SeekBar
+            android:id="@+id/seekTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="96" />
+    </LinearLayout>
+
+    <!-- Anwenden -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <Switch
+                android:id="@+id/swAuto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Automatisch (alle 15 min)  "
+                android:textColor="#FFFFFF" />
+
+            <CheckBox
+                android:id="@+id/cbLock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Auch Sperrbildschirm"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnLive"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#7A4BD8"
+            android:text="▶ Live"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnApply"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#2E6FD8"
+            android:text="Anwenden"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+</LinearLayout>
