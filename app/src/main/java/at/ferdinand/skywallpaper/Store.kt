@@ -96,6 +96,16 @@ class Store(context: Context) {
         get() = prefs.getBoolean("starsAlways", true)
         set(v) = prefs.edit().putBoolean("starsAlways", v).remove("lastKey").apply()
 
+    /** Neigung: Regen/Schnee fallen zur tiefsten Bildschirmseite. */
+    var tiltOn: Boolean
+        get() = prefs.getBoolean("tiltOn", true)
+        set(v) = prefs.edit().putBoolean("tiltOn", v).apply()
+
+    /** Neigung: Winkel (Bogenmaß) der Haltung, die als "gerade" gilt (Neigung zurücksetzen). */
+    var tiltNeutral: Float
+        get() = prefs.getFloat("tiltNeutral", 0f)
+        set(v) = prefs.edit().putFloat("tiltNeutral", v).apply()
+
     /** Live: Sterne als Zeitraffer drehen lassen. */
     var starTimelapse: Boolean
         get() = prefs.getBoolean("starTL", true)

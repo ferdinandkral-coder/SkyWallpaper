@@ -162,6 +162,11 @@ class MainActivity : Activity() {
         val cbAlways = findViewById<CheckBox>(R.id.cbStarsAlways)
         cbAlways.isChecked = store.starsAlways
         cbAlways.setOnCheckedChangeListener { _, on -> store.starsAlways = on; if (previewOn) renderPreview() }
+        val cbTilt = findViewById<CheckBox>(R.id.cbTilt)
+        cbTilt.isChecked = store.tiltOn
+        cbTilt.setOnCheckedChangeListener { _, on -> store.tiltOn = on }
+        findViewById<Button>(R.id.btnTiltReset).setOnClickListener { resetTilt() }
+
         val cbPlanes = findViewById<CheckBox>(R.id.cbPlanes)
         cbPlanes.isChecked = store.planes
         cbPlanes.setOnCheckedChangeListener { _, on -> store.planes = on }
@@ -364,6 +369,42 @@ class MainActivity : Activity() {
     }
 
     private fun setStatus(s: String) { txtStatus.text = s }
+
+    /**
+     * Neigung zurücksetzen: die aktuelle Haltung des Handys gilt ab jetzt als "gerade",
+     * Regen und Schnee fallen dann in dieser Haltung senkrecht nach unten.
+     */
+    private fun resetTilt() {
+        val sm = getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager
+        val sensor = sm.getDefaultSensor(android.hardware.Sensor.TYPE_GRAVITY)
+            ?: sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)
+        if (sensor == null) { toast("Kein Lagesensor im Handy"); return }
+        var sx = 0f
+        var sy = 0f
+        var n = 0
+        val listener = object : android.hardware.SensorEventListener {
+            override fun onSensorChanged(e: android.hardware.SensorEvent) {
+                sx += -e.values[0]; sy += e.values[1]; n++
+            }
+            override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+        }
+        sm.registerListener(listener, sensor, android.hardware.SensorManager.SENSOR_DELAY_GAME)
+        toast("Handy kurz ruhig halten …")
+        android.os.Handler(mainLooper).postDelayed({
+            sm.unregisterListener(listener)
+            if (n == 0) { toast("Lagesensor antwortet nicht"); return@postDelayed }
+            val ax = sx / n
+            val ay = sy / n
+            if (kotlin.math.hypot(ax, ay) < 2f) {
+                // flach hingelegt: keine sinnvolle Richtung -> einfach auf "gerade" zurück
+                store.tiltNeutral = 0f
+                toast("Neigung zurückgesetzt (Standard)")
+            } else {
+                store.tiltNeutral = kotlin.math.atan2(ax, ay)
+                toast("Neigung zurückgesetzt ✓ – so fällt es jetzt gerade nach unten")
+            }
+        }, 800)
+    }
 
     /**
      * Eingebautes Bergbild mit fertig markiertem Himmel und abgestimmten Einstellungen.

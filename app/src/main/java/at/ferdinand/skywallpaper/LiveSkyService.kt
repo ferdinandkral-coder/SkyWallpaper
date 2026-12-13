@@ -118,6 +118,8 @@ class LiveSkyService : WallpaperService() {
             sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY)
                 ?: sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         private var sensorOn = false
+        @Volatile private var tiltOn = true
+        @Volatile private var tiltNeutral = 0f
         private val tiltListener = object : SensorEventListener {
             override fun onSensorChanged(e: SensorEvent) {
                 // Geräte-Achsen: x nach rechts, y nach oben. Bildschirm: y nach unten.
@@ -126,8 +128,10 @@ class LiveSkyService : WallpaperService() {
                 val m = kotlin.math.hypot(sx, sy)
                 // Handy liegt flach -> keine klare Richtung, dann einfach nach unten
                 val k = ((m - 1.5f) / 3f).coerceIn(0f, 1f)
-                val tx = if (m > 0.01f) sx / m * k else 0f
-                val ty = if (m > 0.01f) sy / m * k + (1f - k) else 1f
+                // Winkel relativ zur gespeicherten "geraden" Haltung (Neigung zurücksetzen)
+                val ang = kotlin.math.atan2(sx, sy) - tiltNeutral
+                val tx = kotlin.math.sin(ang) * k
+                val ty = kotlin.math.cos(ang) * k + (1f - k)
                 fallX += (tx - fallX) * 0.12f
                 fallY += (ty - fallY) * 0.12f
                 val n = kotlin.math.hypot(fallX, fallY).coerceAtLeast(0.001f)
@@ -149,6 +153,8 @@ class LiveSkyService : WallpaperService() {
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
+            tiltOn = store.tiltOn
+            tiltNeutral = store.tiltNeutral
             prefs.registerOnSharedPreferenceChangeListener(this)
         }
 
@@ -193,6 +199,13 @@ class LiveSkyService : WallpaperService() {
         /** Einstellungen oder Wetter in der App geändert -> neu berechnen. */
         override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
             if (key == null || key in ignoredKeys) return
+            // Neigungs-Einstellungen sofort übernehmen, ohne das Bild neu zu berechnen
+            if (key == "tiltOn" || key == "tiltNeutral") {
+                tiltOn = store.tiltOn
+                tiltNeutral = store.tiltNeutral
+                if (!tiltOn) { fallX = 0f; fallY = 1f }
+                return
+            }
             // Wetter nur neu zeichnen, wenn es sich wirklich geändert hat
             if (key == "weather" && weatherCore(prefs.getString("weather", null)) == builtWeather) return
             main.removeCallbacks(debouncedRebuild)
@@ -326,7 +339,7 @@ class LiveSkyService : WallpaperService() {
                 try { holder.unlockCanvasAndPost(canvas) } catch (e: Exception) { }
             }
             // Neigungssensor nur, solange Regen/Schnee fällt (spart Akku)
-            setSensor(visible && l != null && (l.rain || l.snow))
+            setSensor(tiltOn && visible && l != null && (l.rain || l.snow))
 
             // Bildrate: Regen/Schnee flüssig, Wolken gemächlich, sonst Standbild (spart Akku)
             val delay = when {

@@ -292,6 +292,30 @@
                 android:text="Flugzeuge"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp">
+
+            <CheckBox
+                android:id="@+id/cbTilt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Neigung"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnTiltReset"
+                style="@style/Btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:singleLine="true"
+                android:text="↺ Neigung zurücksetzen" />
+        </LinearLayout>
     </LinearLayout>
     </ScrollView>
 
