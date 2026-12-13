@@ -52,6 +52,8 @@ object SkyRenderer {
         var thunder = false
         var rainIntensity = 0f
         var windKmh = 10f
+        var windLateral = 0f                // km/h quer zum Bild (+ rechts, − links)
+        var gustLateral = 0f                // dasselbe bei Böen
         var night = 0f
         var cloudAlpha: Int = 255           // Wolken bleiben auch bei "Originalfarben" deutlich
 
@@ -355,6 +357,8 @@ object SkyRenderer {
         if (live != null) {
             live.night = night
             live.windKmh = (wx?.windSpeed ?: 10.0).toFloat()
+            live.windLateral = (wx?.lateral(scene.viewAz) ?: -10.0).toFloat()
+            live.gustLateral = (wx?.let { it.lateral(scene.viewAz, max(it.gusts, it.windSpeed)) } ?: -10.0).toFloat()
             if (wx != null) {
                 live.rain = wx.isRain || wx.isDrizzle || wx.isThunder
                 live.snow = wx.isSnow
@@ -367,7 +371,7 @@ object SkyRenderer {
             }
         }
         if (wx != null) {
-            if (live == null && (wx.isRain || wx.isDrizzle || wx.isThunder)) drawRain(canvas, w, h, wx, night, scene.timeMillis)
+            if (live == null && (wx.isRain || wx.isDrizzle || wx.isThunder)) drawRain(canvas, w, h, wx, night, scene.timeMillis, scene.viewAz)
             if (live == null && wx.isSnow) drawSnow(canvas, w, h, wx, scene.timeMillis)
             if (wx.isFog) canvas.drawColor(Color.argb(55, 200, 205, 212).dimBy(1f - 0.75f * night))
         }
@@ -756,7 +760,7 @@ object SkyRenderer {
         return t * t * (3f - 2f * t)
     }
 
-    private fun drawRain(c: Canvas, w: Int, h: Int, wx: Weather, night: Float, time: Long) {
+    private fun drawRain(c: Canvas, w: Int, h: Int, wx: Weather, night: Float, time: Long, viewAz: Double) {
         val rnd = Random(time / 900_000)
         val intensity = when {
             wx.isThunder -> 1f
@@ -765,7 +769,8 @@ object SkyRenderer {
         }
         val count = (w * h / 9000f * intensity).toInt().coerceAtMost(1400)
         val len = h * 0.035f
-        val slant = (wx.windSpeed.toFloat() / 40f).coerceIn(0f, 0.6f)
+        // seitlicher Wind: + = Regen weht nach rechts
+        val slant = (wx.lateral(viewAz).toFloat() / 40f).coerceIn(-0.6f, 0.6f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             strokeWidth = max(1f, w / 900f)
             strokeCap = Paint.Cap.ROUND
@@ -776,7 +781,7 @@ object SkyRenderer {
             val y = rnd.nextFloat() * h
             val l = len * (0.5f + rnd.nextFloat())
             p.color = col.withAlpha((40 + rnd.nextInt(60)))
-            c.drawLine(x, y, x - l * slant, y + l, p)
+            c.drawLine(x, y, x + l * slant, y + l, p)
         }
     }
 

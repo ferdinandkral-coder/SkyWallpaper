@@ -353,7 +353,7 @@ class MainActivity : Activity() {
         val elev = SunCalc.elevation(store.lat, store.lon, System.currentTimeMillis())
         val loc = if (store.hasLocation) String.format(Locale.GERMANY, "%.2f°, %.2f°", store.lat, store.lon)
                   else "Wien (Standard)"
-        val wtxt = if (w != null) String.format(Locale.GERMANY, "%s · %.0f °C · %d %% Wolken", w.description(), w.temperature, w.cloudCover)
+        val wtxt = if (w != null) String.format(Locale.GERMANY, "%s · %.0f °C · %d %% Wolken · Wind %.0f km/h aus %s", w.description(), w.temperature, w.cloudCover, w.windSpeed, w.windDirName())
                    else "kein Wetter"
         val sun = String.format(Locale.GERMANY, "Sonne %.0f°", elev)
         val now = System.currentTimeMillis()

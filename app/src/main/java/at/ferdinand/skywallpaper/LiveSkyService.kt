@@ -371,10 +371,14 @@ class LiveSkyService : WallpaperService() {
             val tile = l.cloudTile ?: return
             val r = l.skyRect
             val tw = r.width()
-            // Zeitraffer: bei 10 km/h zieht eine Bildbreite in ~1 Minute vorbei
-            val period = (600f / l.windKmh.coerceIn(3f, 80f)).coerceIn(15f, 150f)
+            // Zeitraffer: bei 10 km/h quer zum Bild zieht eine Bildbreite in ~1 Minute vorbei.
+            // Richtung nach echter Windrichtung; weht der Wind auf einen zu, ziehen sie langsamer.
+            val lat = l.windLateral
+            val speed = max(kotlin.math.abs(lat), 0.3f * l.windKmh)
+            val period = (600f / speed.coerceIn(3f, 80f)).coerceIn(15f, 150f)
             val off = (t / period * tw) % tw
-            val dst = RectF(r.left - off, r.top, r.left - off + tw, r.bottom)
+            val shift = if (lat >= 0f) off - tw else -off
+            val dst = RectF(r.left + shift, r.top, r.left + shift + tw, r.bottom)
             c.drawBitmap(tile, null, dst, bitmapPaint)
             dst.offset(tw, 0f)
             c.drawBitmap(tile, null, dst, bitmapPaint)
@@ -591,13 +595,28 @@ class LiveSkyService : WallpaperService() {
             }
         }
 
+        /** Böen: unregelmäßige Windstöße, 0 = Grundwind, 1 = volle Böe. */
+        private fun gust(t: Float): Float {
+            val a = sin(t * 0.9f) * sin(t * 0.37f + 1.3f)
+            val b = sin(t * 2.3f + 0.7f) * 0.25f
+            return ((a + b) * 1.4f).coerceIn(0f, 1f)
+        }
+
+        /** Seitlicher Wind gerade jetzt (km/h, + = nach rechts), inkl. Böen. */
+        private fun lateralNow(l: SkyRenderer.LiveLayers, t: Float): Float {
+            val g = gust(t)
+            return l.windLateral + (l.gustLateral - l.windLateral) * g
+        }
+
         private fun drawRain(c: Canvas, l: SkyRenderer.LiveLayers, dt: Float) {
             val count = (width * height / 9000f * l.rainIntensity).toInt().coerceIn(60, 900)
             ensureDrops(count, false)
-            val slant = (l.windKmh / 40f).coerceIn(0f, 0.6f)
+            val t = (SystemClock.elapsedRealtime() - startTime) / 1000f
+            // echte Windrichtung relativ zur Blickrichtung: + = weht nach rechts
+            val slant = (lateralNow(l, t) / 40f).coerceIn(-0.75f, 0.75f)
             // Bewegungsrichtung = Fallrichtung (Neigung) + Wind quer dazu
-            var vx = fallX - fallY * slant
-            var vy = fallY + fallX * slant
+            var vx = fallX + fallY * slant
+            var vy = fallY - fallX * slant
             val vn = kotlin.math.hypot(vx, vy).coerceAtLeast(0.001f)
             vx /= vn; vy /= vn
             val col = lerpColor(0xD8E2EE, 0x8090A8, l.night)
@@ -626,13 +645,13 @@ class LiveSkyService : WallpaperService() {
         private fun drawSnow(c: Canvas, l: SkyRenderer.LiveLayers, dt: Float, t: Float) {
             val count = (width * height / 7000f).toInt().coerceIn(80, 700)
             ensureDrops(count, true)
-            val wind = (l.windKmh / 30f).coerceIn(0f, 1.2f)
+            val wind = (lateralNow(l, t) / 30f).coerceIn(-1.5f, 1.5f)
             val scale = height / 2000f
             // quer zur Fallrichtung (bei aufrechtem Handy = nach rechts)
             val px = fallY
             val py = -fallX
             for (d in drops) {
-                val sway = (sin(t * 0.8f + d.phase) * 22f - wind * 40f) * scale
+                val sway = (sin(t * 0.8f + d.phase) * 22f + wind * 40f) * scale
                 d.x += (fallX * d.speed + px * sway) * dt
                 d.y += (fallY * d.speed + py * sway) * dt
                 if (leftScreen(d, fallX, fallY)) respawn(d, fallX, fallY)
