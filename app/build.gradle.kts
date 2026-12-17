@@ -11,8 +11,8 @@ android {
         applicationId = "at.ferdinand.skywallpaper"
         minSdk = 26
         targetSdk = 34
-        versionCode = 16
-        versionName = "2.8"
+        versionCode = 17
+        versionName = "2.9"
     }
 
     // Fester Schlüssel im Projekt -> jede neue APK lässt sich über die alte installieren

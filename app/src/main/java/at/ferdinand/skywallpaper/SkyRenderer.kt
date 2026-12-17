@@ -770,7 +770,7 @@ object SkyRenderer {
         val count = (w * h / 9000f * intensity).toInt().coerceAtMost(1400)
         val len = h * 0.035f
         // seitlicher Wind: + = Regen weht nach rechts
-        val slant = (wx.lateral(viewAz).toFloat() / 40f).coerceIn(-0.6f, 0.6f)
+        val slant = 0f // Wind beeinflusst Regen nicht
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             strokeWidth = max(1f, w / 900f)
             strokeCap = Paint.Cap.ROUND

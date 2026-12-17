@@ -613,8 +613,8 @@ class LiveSkyService : WallpaperService() {
             ensureDrops(count, false)
             val t = (SystemClock.elapsedRealtime() - startTime) / 1000f
             // echte Windrichtung relativ zur Blickrichtung: + = weht nach rechts
-            val slant = (lateralNow(l, t) / 40f).coerceIn(-0.75f, 0.75f)
-            // Bewegungsrichtung = Fallrichtung (Neigung) + Wind quer dazu
+            val slant = 0f // Wind beeinflusst Regen nicht
+            // Bewegungsrichtung = Fallrichtung (Neigung)
             var vx = fallX + fallY * slant
             var vy = fallY - fallX * slant
             val vn = kotlin.math.hypot(vx, vy).coerceAtLeast(0.001f)
@@ -645,7 +645,7 @@ class LiveSkyService : WallpaperService() {
         private fun drawSnow(c: Canvas, l: SkyRenderer.LiveLayers, dt: Float, t: Float) {
             val count = (width * height / 7000f).toInt().coerceIn(80, 700)
             ensureDrops(count, true)
-            val wind = (lateralNow(l, t) / 30f).coerceIn(-1.5f, 1.5f)
+            val wind = 0f // Wind beeinflusst Schnee nicht
             val scale = height / 2000f
             // quer zur Fallrichtung (bei aufrechtem Handy = nach rechts)
             val px = fallY
